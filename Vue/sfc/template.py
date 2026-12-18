@@ -3,7 +3,7 @@ from __future__ import annotations
 import ast
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from typing import Any, TypeAlias, cast
 
@@ -11,6 +11,10 @@ from ..renderer.vnode import VNode
 
 _INTERP_RE = re.compile(r"\{\{(.*?)\}\}", re.DOTALL)
 _MISSING = object()
+_ATTR_SCAN_RE = re.compile(
+    r"""\s*([^\s=/>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?"""
+)
+_TAG_NAME_RE = re.compile(r"<\s*[^\s/>]+")
 
 _TAG_ALIASES: dict[str, str] = {
     "hbox": "QHBoxLayout",
@@ -73,6 +77,8 @@ class TemplateSyntaxError(Exception):
 class TextNode:
     text: str
     line: int
+    col: int = 0
+    raw: str = ""
 
 
 @dataclass
@@ -81,9 +87,47 @@ class ElementNode:
     attrs: list[tuple[str, str | None]]
     children: list[Node]
     line: int
+    col: int = 0
+    attr_positions: list[tuple[int, int]] = field(default_factory=list)
 
 
 Node: TypeAlias = TextNode | ElementNode
+
+
+def _offset_to_pos(
+    text: str, offset: int, start_line: int, start_col: int
+) -> tuple[int, int]:
+    prefix = text[:offset]
+    newlines = prefix.count("\n")
+    if newlines == 0:
+        return start_line, start_col + offset
+    last_newline = prefix.rfind("\n")
+    return start_line + newlines, offset - last_newline - 1
+
+
+def _scan_attr_positions(
+    raw_tag: str, start_line: int, start_col: int, count: int
+) -> list[tuple[int, int]]:
+    positions: list[tuple[int, int]] = []
+    tag_match = _TAG_NAME_RE.match(raw_tag)
+    pos = tag_match.end() if tag_match is not None else 1
+    while len(positions) < count:
+        match = _ATTR_SCAN_RE.match(raw_tag, pos)
+        if match is None or match.end() == pos:
+            break
+        pos = match.end()
+        value_offset = match.start(1)
+        for group_index in (2, 3, 4):
+            if match.group(group_index) is not None:
+                value_offset = match.start(group_index)
+                break
+        positions.append(
+            _offset_to_pos(raw_tag, value_offset, start_line, start_col)
+        )
+    if len(positions) != count:
+        fallback = (start_line, start_col)
+        return [fallback] * count
+    return positions
 
 
 class _TemplateHTMLParser(HTMLParser):
@@ -92,23 +136,33 @@ class _TemplateHTMLParser(HTMLParser):
         self.root = ElementNode(tag="__root__", attrs=[], children=[], line=1)
         self.stack: list[ElementNode] = [self.root]
 
+    def _make_element(
+        self, tag: str, attrs: list[tuple[str, str | None]]
+    ) -> ElementNode:
+        line, col = self.getpos()
+        raw_tag = self.get_starttag_text() or ""
+        return ElementNode(
+            tag=tag.lower(),
+            attrs=attrs,
+            children=[],
+            line=line,
+            col=col,
+            attr_positions=_scan_attr_positions(
+                raw_tag, line, col, len(attrs)
+            ),
+        )
+
     def handle_starttag(
         self, tag: str, attrs: list[tuple[str, str | None]]
     ) -> None:
-        line = self.getpos()[0]
-        node = ElementNode(
-            tag=tag.lower(), attrs=attrs, children=[], line=line
-        )
+        node = self._make_element(tag, attrs)
         self.stack[-1].children.append(node)
         self.stack.append(node)
 
     def handle_startendtag(
         self, tag: str, attrs: list[tuple[str, str | None]]
     ) -> None:
-        line = self.getpos()[0]
-        node = ElementNode(
-            tag=tag.lower(), attrs=attrs, children=[], line=line
-        )
+        node = self._make_element(tag, attrs)
         self.stack[-1].children.append(node)
 
     def handle_endtag(self, tag: str) -> None:
@@ -131,9 +185,9 @@ class _TemplateHTMLParser(HTMLParser):
         normalized = " ".join(data.split())
         if normalized == "":
             return
-        line = self.getpos()[0]
+        line, col = self.getpos()
         self.stack[-1].children.append(
-            TextNode(text=normalized, line=line)
+            TextNode(text=normalized, line=line, col=col, raw=data)
         )
 
     def handle_comment(self, data: str) -> None:
@@ -172,11 +226,21 @@ def _require_attr_value(node: ElementNode, name: str, line: int) -> str:
 
 
 def _strip_attrs(node: ElementNode, names: set[str]) -> ElementNode:
+    attrs: list[tuple[str, str | None]] = []
+    positions: list[tuple[int, int]] = []
+    for index, (key, value) in enumerate(node.attrs):
+        if key in names:
+            continue
+        attrs.append((key, value))
+        if index < len(node.attr_positions):
+            positions.append(node.attr_positions[index])
     return ElementNode(
         tag=node.tag,
-        attrs=[(key, value) for key, value in node.attrs if key not in names],
+        attrs=attrs,
         children=node.children,
         line=node.line,
+        col=node.col,
+        attr_positions=positions,
     )
 
 

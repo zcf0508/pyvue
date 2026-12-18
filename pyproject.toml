@@ -13,6 +13,9 @@ dependencies = [
     "pyside6-essentials>=6.7",
 ]
 
+[project.scripts]
+pvue = "Vue.cli:main"
+
 [dependency-groups]
 dev = [
     "mypy>=1.13",
