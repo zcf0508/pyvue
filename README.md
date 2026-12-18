@@ -89,6 +89,26 @@ window.show()
 
 渲染函数中的响应式读取会被自动追踪，状态变化时只做必要的 diff 更新；列表子节点支持 `key` 复用。可用组件包括 `VWidget`、`VLabel`、`VButton`、`VLineEdit`、`VHBoxLayout`、`VVBoxLayout`、`VFragment`，也可以通过 `VElement` 使用任意 Qt Widget 类。
 
+## `.pvue` 单文件组件
+
+支持类似 Vue SFC 的写法：`<script setup>` 写 Python 状态和函数，`<template>` 写声明式界面，`<style>` 写 QSS。
+
+```python
+from pathlib import Path
+
+from PySide6.QtWidgets import QApplication, QWidget
+
+from Vue.sfc import mount_sfc
+
+app = QApplication([])
+window = QWidget()
+handle = mount_sfc(Path("examples/todo_app.pvue"), window)
+window.show()
+app.exec()
+```
+
+模板支持 `{{ expr }}`、`v-if` / `v-else-if` / `v-else`、`v-for`（含 `(item, index)`）、`:prop`、`@event`、`v-model`、`class`（映射到 Qt `objectName`）、`<spacer />` 等；`<script setup>` 直接执行 Python，模板表达式在渲染 effect 中求值并自动追踪响应式依赖。
+
 # 进度
 
 - [x] computed
@@ -99,7 +119,7 @@ window.show()
 
 # 一些成果
 
-示例应用：[examples/todo_app.py](examples/todo_app.py)，用响应式状态驱动 PySide6 界面，包含计数器、进度统计、任务增删和 keyed 列表重排：
+示例应用：[examples/todo_app.pvue](examples/todo_app.pvue)（入口 [examples/todo_app.py](examples/todo_app.py)），用 `.pvue` 单文件组件和响应式状态驱动 PySide6 界面，包含计数器、进度统计、任务增删和 keyed 列表重排：
 
 ![PyVue Tasks 示例应用](docs/demo.png)
 

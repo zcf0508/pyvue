@@ -1,0 +1,392 @@
+<script setup>
+from dataclasses import dataclass, field
+from datetime import datetime
+
+from Vue import computed, reactive
+
+
+@dataclass
+class Todo:
+    id: int
+    text: str
+    done: bool = False
+
+
+@dataclass
+class AppState:
+    counter: int = 3
+    draft: str = ""
+    next_id: int = 1
+    hide_completed: bool = False
+    todos: list[Todo] = field(default_factory=list)
+
+
+state = reactive(
+    AppState(
+        counter=3,
+        todos=[
+            Todo(1, "Review the reactivity diff", done=True),
+            Todo(2, "Write PySide6 renderer docs", done=False),
+            Todo(3, "Add keyed list demo", done=True),
+            Todo(4, "Polish the example app", done=False),
+        ],
+        next_id=5,
+    )
+)
+
+total = computed(lambda: len(state.todos))
+completed = computed(lambda: sum(1 for todo in state.todos if todo.done))
+remaining = computed(lambda: total.value - completed.value)
+double_counter = computed(lambda: state.counter * 2)
+visible_todos = computed(
+    lambda: [
+        todo
+        for todo in state.todos
+        if not (state.hide_completed and todo.done)
+    ]
+)
+progress = computed(
+    lambda: 0
+    if total.value == 0
+    else int(completed.value * 100 / total.value)
+)
+today = datetime.now().strftime("%a, %d %b")
+
+
+def add_todo() -> None:
+    text = state.draft.strip()
+    if not text:
+        return
+    state.todos.append(Todo(state.next_id, text))
+    state.next_id += 1
+    state.draft = ""
+
+
+def remove_todo(todo_id: int) -> None:
+    for todo in state.todos:
+        if todo.id == todo_id:
+            state.todos.remove(todo)
+            break
+
+
+def clear_completed() -> None:
+    state.todos[:] = [todo for todo in state.todos if not todo.done]
+
+
+def reverse_todos() -> None:
+    state.todos.reverse()
+</script>
+
+<template>
+  <hbox spacing="28" contents-margins="28,28,28,28">
+    <frame class="side-panel" fixed-width="272">
+      <vbox spacing="18" contents-margins="24,24,24,24">
+        <label class="brand">pyvue</label>
+        <vbox spacing="4" contents-margins="0,0,0,0">
+          <label class="label-muted">counter</label>
+          <label class="display-number">{{ state.counter }}</label>
+          <hbox spacing="10" contents-margins="0,2,0,0">
+            <button
+              class="round-button"
+              fixed-width="42"
+              fixed-height="42"
+              @click="state.counter -= 1"
+            >
+              −
+            </button>
+            <button
+              class="round-accent"
+              fixed-width="42"
+              fixed-height="42"
+              @click="state.counter += 1"
+            >
+              +
+            </button>
+          </hbox>
+          <label class="mono-muted">
+            double = {{ double_counter.value }}
+          </label>
+        </vbox>
+        <frame class="divider" fixed-height="1" />
+        <vbox spacing="6" contents-margins="0,0,0,0">
+          <label class="label-muted">progress</label>
+          <label class="stat-big">
+            {{ completed.value }} / {{ total.value }}
+          </label>
+          <progressbar
+            :value="progress.value"
+            :text-visible="False"
+            fixed-height="6"
+          />
+          <label class="label-muted">
+            {{ remaining.value }} tasks remaining
+          </label>
+        </vbox>
+        <spacer />
+        <label class="footer-note">reactive state · pyside6</label>
+      </vbox>
+    </frame>
+    <vbox spacing="16" contents-margins="0,0,0,0">
+      <hbox spacing="10" contents-margins="0,0,0,0">
+        <label class="title">Today</label>
+        <spacer />
+        <label class="mono-muted">{{ today }}</label>
+      </hbox>
+      <hbox spacing="10" contents-margins="0,0,0,0">
+        <lineedit
+          v-model="state.draft"
+          placeholder="What needs doing?"
+          fixed-height="44"
+        />
+        <button
+          class="primary"
+          fixed-height="44"
+          @click="add_todo"
+        >
+          Add task
+        </button>
+      </hbox>
+      <vbox spacing="0" contents-margins="0,0,0,0">
+        <frame
+          v-for="todo in visible_todos.value"
+          :key="todo.id"
+          class="task-row"
+        >
+          <hbox spacing="8" contents-margins="0,9,0,9">
+            <checkbox v-model="todo.done" class="task-check">
+              {{ todo.text }}
+            </checkbox>
+            <button
+              class="icon-button"
+              fixed-width="28"
+              fixed-height="28"
+              tool-tip="Remove task"
+              @click="remove_todo(todo.id)"
+            >
+              ×
+            </button>
+          </hbox>
+        </frame>
+        <label
+          v-if="len(visible_todos.value) == 0"
+          class="empty-state"
+        >
+          No tasks here. Add one above.
+        </label>
+      </vbox>
+      <spacer />
+      <hbox spacing="6" contents-margins="0,4,0,0">
+        <checkbox
+          v-model="state.hide_completed"
+          class="filter-check"
+        >
+          Hide completed
+        </checkbox>
+        <spacer />
+        <button class="secondary" @click="reverse_todos">
+          Reverse
+        </button>
+        <button class="secondary" @click="clear_completed">
+          Clear completed
+        </button>
+      </hbox>
+    </vbox>
+  </hbox>
+</template>
+
+<style>
+QWidget#root {
+    background-color: #0e110f;
+}
+QLabel {
+    color: #f4f1e8;
+    font-family: "Noto Sans CJK SC";
+    font-size: 13px;
+}
+QLabel#brand {
+    color: #d7f26a;
+    font-family: "DejaVu Sans Mono";
+    font-size: 13px;
+    font-weight: 700;
+}
+QLabel#title {
+    color: #f5f2e8;
+    font-family: "DejaVu Serif";
+    font-size: 34px;
+    font-weight: 700;
+}
+QLabel#display-number {
+    color: #d7f26a;
+    font-family: "DejaVu Serif";
+    font-size: 86px;
+    font-weight: 700;
+}
+QLabel#stat-big {
+    color: #f5f2e8;
+    font-family: "DejaVu Serif";
+    font-size: 30px;
+    font-weight: 700;
+}
+QLabel#label-muted {
+    color: #8d998f;
+    font-size: 12px;
+}
+QLabel#mono-muted {
+    color: #7f8c82;
+    font-family: "DejaVu Sans Mono";
+    font-size: 12px;
+}
+QLabel#footer-note {
+    color: #5d6a61;
+    font-family: "DejaVu Sans Mono";
+    font-size: 11px;
+}
+QLabel#empty-state {
+    color: #7f8c82;
+    font-size: 14px;
+    padding: 18px 0;
+}
+QFrame#side-panel {
+    background-color: #161b17;
+    border: 1px solid #1f2621;
+    border-radius: 22px;
+}
+QFrame#divider {
+    background-color: #28302a;
+    border: none;
+}
+QFrame#task-row {
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid #222a24;
+}
+QLineEdit {
+    background-color: #161b17;
+    border: 1px solid #2a332c;
+    border-radius: 12px;
+    padding: 0 14px;
+    color: #f4f1e8;
+    font-size: 14px;
+    selection-background-color: #d7f26a;
+    selection-color: #10140e;
+}
+QLineEdit:focus {
+    border: 1px solid #d7f26a;
+}
+QPushButton#primary {
+    background-color: #d7f26a;
+    color: #10140e;
+    border: none;
+    border-radius: 12px;
+    padding: 0 20px;
+    font-size: 14px;
+    font-weight: 700;
+}
+QPushButton#primary:hover {
+    background-color: #e4fa8a;
+}
+QPushButton#primary:pressed {
+    background-color: #c2df55;
+}
+QPushButton#secondary {
+    background-color: transparent;
+    color: #8d998f;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+}
+QPushButton#secondary:hover {
+    color: #f4f1e8;
+    background-color: #1a201b;
+}
+QPushButton#icon-button {
+    background-color: transparent;
+    color: #66736a;
+    border: none;
+    border-radius: 14px;
+    font-size: 17px;
+    padding: 0;
+}
+QPushButton#icon-button:hover {
+    color: #ff9b8a;
+    background-color: #241c1a;
+}
+QPushButton#round-button {
+    background-color: #202721;
+    color: #f4f1e8;
+    border: 1px solid #303a32;
+    border-radius: 21px;
+    font-size: 18px;
+    font-weight: 600;
+    padding: 0;
+}
+QPushButton#round-button:hover {
+    background-color: #29322b;
+    border-color: #3d4a40;
+}
+QPushButton#round-accent {
+    background-color: #d7f26a;
+    color: #10140e;
+    border: none;
+    border-radius: 21px;
+    font-size: 19px;
+    font-weight: 700;
+    padding: 0;
+}
+QPushButton#round-accent:hover {
+    background-color: #e4fa8a;
+}
+QPushButton#round-accent:pressed {
+    background-color: #c2df55;
+}
+QCheckBox#task-check {
+    color: #eae8df;
+    font-size: 14px;
+    spacing: 12px;
+    padding: 0;
+}
+QCheckBox#task-check:checked {
+    color: #77847b;
+}
+QCheckBox#task-check::indicator {
+    width: 20px;
+    height: 20px;
+    border-radius: 10px;
+    border: 2px solid #3b463e;
+    background-color: transparent;
+}
+QCheckBox#task-check::indicator:hover {
+    border-color: #d7f26a;
+}
+QCheckBox#task-check::indicator:checked {
+    background-color: #d7f26a;
+    border-color: #d7f26a;
+}
+QCheckBox#filter-check {
+    color: #95a198;
+    font-size: 13px;
+    spacing: 8px;
+    padding: 0;
+}
+QCheckBox#filter-check::indicator {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    border: 2px solid #3b463e;
+    background-color: transparent;
+}
+QCheckBox#filter-check::indicator:checked {
+    background-color: #d7f26a;
+    border-color: #d7f26a;
+}
+QProgressBar {
+    background-color: #262e28;
+    border: none;
+    border-radius: 3px;
+}
+QProgressBar::chunk {
+    background-color: #d7f26a;
+    border-radius: 3px;
+}
+</style>
