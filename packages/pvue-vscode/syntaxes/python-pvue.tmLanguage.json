@@ -1,0 +1,251 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "python-pvue",
+  "scopeName": "source.python.pvue",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#linejoin"
+    },
+    {
+      "include": "#rawbytes"
+    },
+    {
+      "include": "#bytes"
+    },
+    {
+      "include": "#rawstring"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#object-method-key"
+    },
+    {
+      "include": "#keyword-as-name"
+    },
+    {
+      "include": "#imaginary"
+    },
+    {
+      "include": "#float"
+    },
+    {
+      "include": "#integer"
+    },
+    {
+      "include": "#scope-keyword-other"
+    },
+    {
+      "include": "#method-call"
+    },
+    {
+      "include": "#property-access"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#punctuation"
+    },
+    {
+      "include": "#function-call"
+    },
+    {
+      "include": "#name"
+    },
+    {
+      "include": "#indent"
+    },
+    {
+      "include": "#dedent"
+    },
+    {
+      "include": "#newline"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.number-sign.python.pvue",
+      "match": "#[^\\n\\r]*"
+    },
+    "linejoin": {
+      "name": "comment.block.python.pvue",
+      "begin": "\\\\\r",
+      "end": "\n"
+    },
+    "rawbytes": {
+      "name": "string.quoted.python.pvue",
+      "match": "(?:[rR][bB]|[bB][rR])(?:'''(?:[^'\\\\-￿]|\\\\[^-￿]|'(?!''))*'''|\"\"\"(?:[^\"\\\\-￿]|\\\\[^-￿]|\"(?!\"\"))*\"\"\"|'(?:[^'\\\\\\n\\r-￿]|\\\\[^-￿])*'|\"(?:[^\"\\\\\\n\\r-￿]|\\\\[^-￿])*\")"
+    },
+    "bytes": {
+      "name": "string.quoted.python.pvue",
+      "match": "[bB](?:'''(?:[^'\\\\-￿]|\\\\(?:x[0-9a-fA-F][0-9a-fA-F]|[^x])|'(?!''))*'''|\"\"\"(?:[^\"\\\\-￿]|\\\\(?:x[0-9a-fA-F][0-9a-fA-F]|[^x])|\"(?!\"\"))*\"\"\"|'(?:[^'\\\\\\n\\r-￿]|\\\\(?:x[0-9a-fA-F][0-9a-fA-F]|[^x]))*'|\"(?:[^\"\\\\\\n\\r-￿]|\\\\(?:x[0-9a-fA-F][0-9a-fA-F]|[^x]))*\")"
+    },
+    "rawstring": {
+      "name": "string.quoted.python.pvue",
+      "match": "(?:[rR][fF]|[fF][rR]|[rR])(?:'''(?:[^'\\\\]|\\\\[\\s\\S]|'(?!''))*'''|\"\"\"(?:[^\"\\\\]|\\\\[\\s\\S]|\"(?!\"\"))*\"\"\"|'(?:[^'\\\\\\n\\r]|\\\\[\\s\\S])*'|\"(?:[^\"\\\\\\n\\r]|\\\\[\\s\\S])*\")"
+    },
+    "string": {
+      "name": "string.quoted.python.pvue",
+      "match": "(?:[uU]|[fF])?(?:'''(?:[^'\\\\]|\\\\(?:x[0-9a-fA-F][0-9a-fA-F]|u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]|U[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]|N\\{[^}\\n\\r]+\\}|[^xuUN])|'(?!''))*'''|\"\"\"(?:[^\"\\\\]|\\\\(?:x[0-9a-fA-F][0-9a-fA-F]|u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]|U[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]|N\\{[^}\\n\\r]+\\}|[^xuUN])|\"(?!\"\"))*\"\"\"|'(?:[^'\\\\\\n\\r]|\\\\(?:x[0-9a-fA-F][0-9a-fA-F]|u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]|U[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]|N\\{[^}\\n\\r]+\\}|[^xuUN]))*'|\"(?:[^\"\\\\\\n\\r]|\\\\(?:x[0-9a-fA-F][0-9a-fA-F]|u[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]|U[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]|N\\{[^}\\n\\r]+\\}|[^xuUN]))*\")"
+    },
+    "imaginary": {
+      "name": "constant.numeric.python.pvue",
+      "match": "(?:(?:(?:[0-9](?:_?[0-9])*)?\\.[0-9](?:_?[0-9])*|[0-9](?:_?[0-9])*\\.|[0-9](?:_?[0-9])*)[eE][+\\-]?[0-9](?:_?[0-9])*|(?:[0-9](?:_?[0-9])*)?\\.[0-9](?:_?[0-9])*|[0-9](?:_?[0-9])*\\.|[0-9](?:_?[0-9])*)[jJ]"
+    },
+    "float": {
+      "name": "constant.numeric.python.pvue",
+      "match": "(?:(?:[0-9](?:_?[0-9])*)?\\.[0-9](?:_?[0-9])*|[0-9](?:_?[0-9])*\\.|[0-9](?:_?[0-9])*)[eE][+\\-]?[0-9](?:_?[0-9])*|(?:[0-9](?:_?[0-9])*)?\\.[0-9](?:_?[0-9])*|[0-9](?:_?[0-9])*\\."
+    },
+    "integer": {
+      "name": "constant.numeric.python.pvue",
+      "match": "0[xX](?:_?[0-9a-fA-F])+|0[oO](?:_?[0-7])+|0[bB](?:_?[01])+|[1-9](?:_?[0-9])*|0+(?:_?0)*"
+    },
+    "name": {
+      "name": "variable.other.readwrite.python.pvue",
+      "match": "[a-zA-Z__\\p{XID_Start}][a-zA-Z0-9_\\p{XID_Continue}]*"
+    },
+    "indent": {
+      "name": "variable.other.python.pvue",
+      "match": "(?!)"
+    },
+    "dedent": {
+      "name": "variable.other.python.pvue",
+      "match": "(?!)"
+    },
+    "newline": {
+      "name": "variable.other.python.pvue",
+      "match": "(?!)"
+    },
+    "function-call": {
+      "match": "([a-zA-Z__\\p{XID_Start}][a-zA-Z0-9_\\p{XID_Continue}]*)(?=\\s*\\()",
+      "captures": {
+        "1": {
+          "name": "entity.name.function.python.pvue"
+        }
+      }
+    },
+    "object-method-key": {
+      "match": "([a-zA-Z__\\p{XID_Start}][a-zA-Z0-9_\\p{XID_Continue}]*)(?=\\s*:\\s*(?:\\w+\\s+)?[\\(])",
+      "captures": {
+        "1": {
+          "name": "entity.name.function.python.pvue"
+        }
+      }
+    },
+    "method-call": {
+      "match": "(?<=[\\w\\]\\)])(\\.)\\s*([a-zA-Z__\\p{XID_Start}][a-zA-Z0-9_\\p{XID_Continue}]*)(?=\\s*\\()",
+      "captures": {
+        "1": {
+          "name": "punctuation.accessor.python.pvue"
+        },
+        "2": {
+          "name": "entity.name.function.python.pvue"
+        }
+      }
+    },
+    "property-access": {
+      "match": "(?<=[\\w\\]\\)])(\\.)\\s*([a-zA-Z__\\p{XID_Start}][a-zA-Z0-9_\\p{XID_Continue}]*)",
+      "captures": {
+        "1": {
+          "name": "punctuation.accessor.python.pvue"
+        },
+        "2": {
+          "name": "entity.other.property.python.pvue"
+        }
+      }
+    },
+    "keyword-as-name": {
+      "patterns": [
+        {
+          "match": "\\b(await|is|if|assert|elif|while|with)\\b(?!\\s*(?:\\.\\.\\.|\\(|\\[|\\{))(?=\\s*[!%&()*+,\\-/:;<=>@\\[\\]\\^{|}~])(?=\\s*\\()",
+          "name": "entity.name.function.python.pvue"
+        },
+        {
+          "match": "\\b(await|is|if|assert|elif|while|with)\\b(?!\\s*(?:\\.\\.\\.|\\(|\\[|\\{))(?=\\s*[!%&()*+,\\-/:;<=>@\\[\\]\\^{|}~])",
+          "name": "variable.other.readwrite.python.pvue"
+        },
+        {
+          "match": "\\b(in|for|as|del|match)\\b(?!\\s*(?:\\.\\.\\.|\\(|\\*|\\[|\\{))(?=\\s*[!%&()*+,\\-/:;<=>@\\[\\]\\^{|}~])(?=\\s*\\()",
+          "name": "entity.name.function.python.pvue"
+        },
+        {
+          "match": "\\b(in|for|as|del|match)\\b(?!\\s*(?:\\.\\.\\.|\\(|\\*|\\[|\\{))(?=\\s*[!%&()*+,\\-/:;<=>@\\[\\]\\^{|}~])",
+          "name": "variable.other.readwrite.python.pvue"
+        },
+        {
+          "match": "\\b(else|except)\\b(?!\\s*(?:\\.\\.\\.|\\(|:|\\[|\\{))(?=\\s*[!%&()*+,\\-/:;<=>@\\[\\]\\^{|}~])(?=\\s*\\()",
+          "name": "entity.name.function.python.pvue"
+        },
+        {
+          "match": "\\b(else|except)\\b(?!\\s*(?:\\.\\.\\.|\\(|:|\\[|\\{))(?=\\s*[!%&()*+,\\-/:;<=>@\\[\\]\\^{|}~])",
+          "name": "variable.other.readwrite.python.pvue"
+        },
+        {
+          "match": "\\b(lambda)\\b(?!\\s*(?:\\*\\*|\\*|:))(?=\\s*[!%&()*+,\\-./:;<=>@\\[\\]\\^{|}~])(?=\\s*\\()",
+          "name": "entity.name.function.python.pvue"
+        },
+        {
+          "match": "\\b(lambda)\\b(?!\\s*(?:\\*\\*|\\*|:))(?=\\s*[!%&()*+,\\-./:;<=>@\\[\\]\\^{|}~])",
+          "name": "variable.other.readwrite.python.pvue"
+        },
+        {
+          "match": "\\b(from)\\b(?!\\s*(?:\\.\\.\\.|\\(|\\.|\\[|\\{))(?=\\s*[!%&()*+,\\-/:;<=>@\\[\\]\\^{|}~])(?=\\s*\\()",
+          "name": "entity.name.function.python.pvue"
+        },
+        {
+          "match": "\\b(from)\\b(?!\\s*(?:\\.\\.\\.|\\(|\\.|\\[|\\{))(?=\\s*[!%&()*+,\\-/:;<=>@\\[\\]\\^{|}~])",
+          "name": "variable.other.readwrite.python.pvue"
+        },
+        {
+          "match": "\\b(async|global|nonlocal|def|class)\\b(?=\\s*[!%&()*+,\\-./:;<=>@\\[\\]\\^{|}~])(?=\\s*\\()",
+          "name": "entity.name.function.python.pvue"
+        },
+        {
+          "match": "\\b(async|global|nonlocal|def|class)\\b(?=\\s*[!%&()*+,\\-./:;<=>@\\[\\]\\^{|}~])",
+          "name": "variable.other.readwrite.python.pvue"
+        },
+        {
+          "match": "\\b(import)\\b(?!\\s*(?:\\(|\\*))(?=\\s*[!%&()*+,\\-./:;<=>@\\[\\]\\^{|}~])(?=\\s*\\()",
+          "name": "entity.name.function.python.pvue"
+        },
+        {
+          "match": "\\b(import)\\b(?!\\s*(?:\\(|\\*))(?=\\s*[!%&()*+,\\-./:;<=>@\\[\\]\\^{|}~])",
+          "name": "variable.other.readwrite.python.pvue"
+        },
+        {
+          "match": "\\b(try|finally)\\b(?!\\s*(?::))(?=\\s*[!%&()*+,\\-./:;<=>@\\[\\]\\^{|}~])(?=\\s*\\()",
+          "name": "entity.name.function.python.pvue"
+        },
+        {
+          "match": "\\b(try|finally)\\b(?!\\s*(?::))(?=\\s*[!%&()*+,\\-./:;<=>@\\[\\]\\^{|}~])",
+          "name": "variable.other.readwrite.python.pvue"
+        },
+        {
+          "match": "\\b(case)\\b(?!\\s*(?:\\(|\\*|-|\\[|\\{))(?=\\s*[!%&()*+,\\-/:;<=>@\\[\\]\\^{|}~])(?=\\s*\\()",
+          "name": "entity.name.function.python.pvue"
+        },
+        {
+          "match": "\\b(case)\\b(?!\\s*(?:\\(|\\*|-|\\[|\\{))(?=\\s*[!%&()*+,\\-/:;<=>@\\[\\]\\^{|}~])",
+          "name": "variable.other.readwrite.python.pvue"
+        }
+      ]
+    },
+    "scope-keyword-other": {
+      "match": "\\b(await|not|in|is|if|else|lambda|yield|from|True|False|None|async|for|as|import|return|raise|pass|del|assert|break|continue|global|nonlocal|elif|while|with|except|try|finally|def|class|_|case|match|or|and)\\b",
+      "name": "keyword.other.python.pvue"
+    },
+    "operators": {
+      "match": "\\.\\.\\.|\\*\\*|==|!=|<=|>=|<<|>>|//|\\*|\\.|/|@|-|\\+|\\||<|>|\\^|&|%|~",
+      "name": "keyword.operator.python.pvue"
+    },
+    "punctuation": {
+      "match": "<<=|>>=|\\*\\*=|//=|:=|\\+=|-=|\\*=|@=|/=|%=|&=|\\|=|\\^=|->|:|,|\\(|\\)|\\[|\\]|\\{|\\}|=|;",
+      "name": "punctuation.python.pvue"
+    }
+  }
+}

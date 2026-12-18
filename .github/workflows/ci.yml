@@ -37,3 +37,28 @@ jobs:
 
       - name: Run tests
         run: uv run pytest -v
+
+  grammar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.27.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check generated grammars are up to date
+        run: |
+          pnpm gen:grammar
+          git diff --exit-code -- packages/pvue-vscode/syntaxes packages/pvue-vscode/languages
+
+      - name: Grammar smoke test
+        run: pnpm test:grammar

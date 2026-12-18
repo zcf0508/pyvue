@@ -16,3 +16,7 @@ venv/
 .history
 .idea
 .vscode
+
+# Node / pnpm
+node_modules/
+*.vsix

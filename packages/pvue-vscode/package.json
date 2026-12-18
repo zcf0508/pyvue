@@ -1,0 +1,55 @@
+{
+  "name": "pvue-vscode",
+  "displayName": "PyVue",
+  "description": "Syntax highlighting for .pvue single-file components",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "zcf0508",
+  "engines": {
+    "vscode": "^1.88.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "type": "module",
+  "scripts": {
+    "gen:grammar": "node --import ../../scripts/strip-node-modules-types.mjs scripts/generate-grammar.ts",
+    "test:grammar": "node --import ../../scripts/strip-node-modules-types.mjs scripts/check-grammar.ts"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "pvue",
+        "aliases": [
+          "PyVue",
+          "pvue"
+        ],
+        "extensions": [
+          ".pvue"
+        ],
+        "configuration": "./languages/pvue-language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pvue",
+        "scopeName": "source.pvue",
+        "path": "./syntaxes/pvue.tmLanguage.json",
+        "embeddedLanguages": {
+          "text.html.derivative": "html",
+          "source.css": "css",
+          "source.python.pvue": "python"
+        }
+      },
+      {
+        "scopeName": "source.python.pvue",
+        "path": "./syntaxes/python-pvue.tmLanguage.json"
+      }
+    ]
+  },
+  "devDependencies": {
+    "monogram": "github:johnsoncodehk/monogram#f8d299601baf63110f99ff73e4ca292b3bd36496",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.3.2"
+  }
+}

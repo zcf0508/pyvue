@@ -1,0 +1,10 @@
+{
+  "name": "pyvue-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gen:grammar": "pnpm --filter pvue-vscode gen:grammar",
+    "test:grammar": "pnpm --filter pvue-vscode test:grammar"
+  },
+  "packageManager": "pnpm@12.27.0"
+}

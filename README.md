@@ -21,6 +21,14 @@ uv run mypy Vue
 QT_QPA_PLATFORM=offscreen uv run pytest
 ```
 
+`.pvue` 的语法高亮在 `packages/pvue-vscode`（pnpm workspace），需要 Node.js 24+：
+
+```bash
+pnpm install
+pnpm gen:grammar   # 用 monogram 重新生成 TextMate 语法和语言配置
+pnpm test:grammar  # 对 examples/todo_app.pvue 做 token 冒烟测试
+```
+
 ## 响应式系统
 
 ```python
@@ -108,6 +116,16 @@ app.exec()
 ```
 
 模板支持 `{{ expr }}`、`v-if` / `v-else-if` / `v-else`、`v-for`（含 `(item, index)`）、`:prop`、`@event`、`v-model`、`class`（映射到 Qt `objectName`）、`<spacer />` 等；`<script setup>` 直接执行 Python，模板表达式在渲染 effect 中求值并自动追踪响应式依赖。
+
+## 语法高亮 / VS Code 扩展
+
+`packages/pvue-vscode` 使用 [monogram](https://github.com/johnsoncodehk/monogram) 定义 `.pvue` 语法并生成 TextMate 语法：
+
+- `syntaxes/pvue.tmLanguage.json`：`.pvue` 顶层块、模板标签、指令、`{{ }}` 插值
+- `syntaxes/python-pvue.tmLanguage.json`：内嵌的 Python 语法（`source.python.pvue`）
+- `languages/pvue-language-configuration.json`：VS Code 语言配置
+
+在 VS Code 中打开 `packages/pvue-vscode` 目录，按 `F5` 启动 Extension Development Host，打开任意 `.pvue` 文件即可看到语法高亮。
 
 # 进度
 
