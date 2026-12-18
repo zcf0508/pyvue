@@ -1,28 +1,32 @@
 import sys
-import time
+from dataclasses import dataclass
 
-from Vue import effect, ref
-from PyQt6.QtWidgets import QApplication, QWidget
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication, QWidget
+
+from Vue import reactive
+from Vue.renderer import PySide6Renderer, VHBoxLayout, VLabel
 
 
-def main():
+@dataclass
+class State:
+    message: str = "hello world."
+
+
+def main() -> None:
     app = QApplication(sys.argv)
 
-    hello = ref("hello world.")
+    state = reactive(State())
+    window = QWidget()
+    window.resize(320, 120)
+    window.move(300, 300)
+    window.setWindowTitle("pyvue demo")
 
-    w = QWidget()
-    
-    @effect
-    def init():
-        w.resize(250, 200)
-        w.move(300, 300)
-        w.setWindowTitle(hello["value"])
+    renderer = PySide6Renderer()
+    renderer.mount(lambda: VHBoxLayout(VLabel(text=state.message)), window)
 
-    w.show()
-
-    time.sleep(3)
-
-    hello["value"] = "hello pyvue!"
+    window.show()
+    QTimer.singleShot(3000, lambda: setattr(state, "message", "hello pyvue!"))
 
     sys.exit(app.exec())
 
