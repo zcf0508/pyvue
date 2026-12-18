@@ -13,6 +13,9 @@ uv run pytest
 
 # 类型检查
 uv run mypy Vue
+
+# 检查 .pvue 单文件组件（默认使用 mypy，也支持 pyright / basedpyright）
+uv run pvue check
 ```
 
 在 CI 或没有显示器的环境中，可以显式设置：
@@ -116,6 +119,21 @@ app.exec()
 ```
 
 模板支持 `{{ expr }}`、`v-if` / `v-else-if` / `v-else`、`v-for`（含 `(item, index)`）、`:prop`、`@event`、`v-model`、`class`（映射到 Qt `objectName`）、`<spacer />` 等；`<script setup>` 直接执行 Python，模板表达式在渲染 effect 中求值并自动追踪响应式依赖。
+
+## `.pvue` 类型检查
+
+`pvue check` 会把 `.pvue` 编译成虚拟 Python（`<script setup>` 加上模板表达式的检查函数），再把检查器诊断的行列精确映射回 `.pvue` 原文：
+
+```bash
+uv run pvue check                       # 默认检查当前目录下的 .pvue
+uv run pvue check examples/todo_app.pvue
+uv run pvue check --checker pyright     # mypy | pyright | basedpyright | auto
+```
+
+- 检查范围包括脚本类型错误，以及 `{{ }}`、`v-if` / `v-else-if`、`v-for`、`:prop`、`@event`、`v-model` 和属性插值里的表达式；`v-for` 会按列表/字典类型推断循环变量，`v-model` 会检查赋值目标类型。
+- `--checker auto` 会根据项目配置自动选择：`pyrightconfig.json`、`[tool.pyright]` / `[tool.basedpyright]`、`[tool.mypy]` / `mypy.ini` 等；都没有配置时优先使用已安装的 mypy。
+- mypy 通过 `--shadow-file` 直接检查虚拟源码；pyright / basedpyright 通过临时项目配置调用对应 CLI，需要先安装 `pyright` 或 `basedpyright` 命令（例如 `npm install -g pyright`）。
+- VS Code 的 Pylance 本身没有 CLI 或插件接口，编辑器里的 `.pvue` 诊断可以由后续扩展调用 `pvue check` 来展示；虚拟源码与分段位置映射也是为这一步准备的。
 
 ## 语法高亮 / VS Code 扩展
 

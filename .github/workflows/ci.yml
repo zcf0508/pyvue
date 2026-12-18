@@ -38,6 +38,9 @@ jobs:
       - name: Run tests
         run: uv run pytest -v
 
+      - name: Check .pvue types
+        run: uv run pvue check
+
   grammar:
     runs-on: ubuntu-latest
     steps:
