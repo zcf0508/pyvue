@@ -1,153 +1,160 @@
-import sys
-import threading
-import unittest
-import time
+from __future__ import annotations
 
-from Vue import Proxy, effect
+import pytest
+
+from Vue import batch, effect, reactive, ref
 
 
-class TestEffect(unittest.TestCase):
-    def test_1(self):
-        global test_1_value
+def test_effect_runs_immediately_and_on_change() -> None:
+    state = reactive({"foo": 1})
+    seen: list[int] = []
+    handle = effect(lambda: seen.append(state["foo"]))
 
-        test_1_value = 1
+    assert seen == [1]
+    state["foo"] = 2
+    assert seen == [1, 2]
 
-        data = {"text": "hello world"}
-        obj = Proxy(data)
+    handle.stop()
+    state["foo"] = 3
+    assert seen == [1, 2]
 
-        def effect_lambda():
-            global test_1_value
 
-            obj["text"]
-            test_1_value += 1
+def test_effect_cleanup_removes_stale_dependencies() -> None:
+    flag = ref(True)
+    left = ref(1)
+    right = ref(2)
+    runs: list[str] = []
 
-        effect(effect_lambda)
+    def run() -> None:
+        runs.append("run")
+        if flag.value:
+            left.value
+        else:
+            right.value
 
-        self.assertEqual(test_1_value, 2)
+    handle = effect(run)
+    assert len(runs) == 1
 
-        time.sleep(1)
+    flag.value = False
+    assert len(runs) == 2
 
-        obj["text"] = "hello pyvue"
+    left.value = 10
+    assert len(runs) == 2
 
-        self.assertEqual(test_1_value, 3)
+    right.value = 20
+    assert len(runs) == 3
 
-    def test_2(self):
-        global test_2_value
+    handle.stop()
 
-        test_2_value = 1
 
-        data = {"ok": False, "text": "hello world"}
-        obj = Proxy(data)
+def test_self_mutation_does_not_recurse() -> None:
+    state = reactive({"foo": 1})
+    runs: list[int] = []
 
-        def effect_lambda():
-            global test_2_value
+    def run() -> None:
+        state["foo"] += 1
+        runs.append(state["foo"])
 
-            obj["text"] if obj["ok"] else "not"
-            test_2_value += 1
+    handle = effect(run)
+    assert runs == [2]
+    assert state["foo"] == 2
 
-        effect(effect_lambda)
+    handle.stop()
 
-        self.assertEqual(test_2_value, 2)
 
-        obj["text"] = "hello pyvue"
+def test_nested_effect_restores_active_effect() -> None:
+    outer_value = ref(0)
+    inner_value = ref(0)
+    outer_runs = 0
+    inner_runs = 0
 
-        self.assertEqual(test_2_value, 2)
+    def inner() -> None:
+        nonlocal inner_runs
+        inner_runs += 1
+        inner_value.value
 
-    def test_3(self):
-        data = {"foo": 1}
-        obj = Proxy(data)
+    inner_handle = effect(inner)
 
-        def effect_lambda():
-            obj["foo"] += 1  # 递归
+    def outer() -> None:
+        nonlocal outer_runs
+        outer_runs += 1
+        outer_value.value
+        inner_handle()
+        outer_value.value
 
-        effect(effect_lambda)
+    outer_handle = effect(outer)
+    assert outer_runs == 1
+    assert inner_runs == 2
 
-        self.assertEqual(obj["foo"], 2)
+    inner_value.value = 1
+    assert inner_runs == 3
+    assert outer_runs == 1
 
-    def test4(self):
-        global job_queue
-        global threads
-        global is_flushing
-        global test_4_value
+    outer_value.value = 1
+    assert outer_runs == 2
 
-        test_4_value = 1
+    outer_handle.stop()
+    inner_handle.stop()
 
-        data = {"foo": 1}
-        obj = Proxy(data)
 
-        def effect_lambda():
-            global test_4_value
+def test_effect_scheduler_receives_handle() -> None:
+    state = reactive({"foo": 1})
+    scheduled: list[int] = []
+    runs: list[int] = []
 
-            obj["foo"]
-            test_4_value += 1
+    def scheduler(handle: object) -> None:
+        scheduled.append(state["foo"])
+        handle()  # type: ignore[operator]
 
-        job_queue = set()  # 定义一个任务队列
-        threads = []
-        is_flushing = False  # 一个标志代表是否正在刷新队列
+    handle = effect(lambda: runs.append(state["foo"]), scheduler=scheduler)  # type: ignore[arg-type]
+    assert runs == [1]
 
-        def flush_job():
-            global job_queue
-            global threads
-            global is_flushing
+    state["foo"] = 2
+    assert scheduled == [2]
+    assert runs == [1, 2]
 
-            # 如果队列正在刷新，则什么都不做
-            if is_flushing:
-                return
+    handle.stop()
 
-            # 设置为 True 表示正在刷新
-            is_flushing = True
 
-            for job in iter(job_queue):
+def test_effect_decorator_and_context_manager() -> None:
+    state = reactive({"foo": 1})
+    seen: list[int] = []
 
-                def task(job):
-                    import time
+    @effect
+    def track() -> None:
+        seen.append(state["foo"])
 
-                    time.sleep(sys.float_info.min)
-                    job()
+    assert seen == [1]
+    track()
+    assert seen == [1, 1]
+    state["foo"] = 2
+    assert seen == [1, 1, 2]
 
-                t = threading.Thread(target=task(job))
-                threads.append(t)
-                t.start()
+    with track as handle:
+        assert handle.active
+    state["foo"] = 3
+    assert seen == [1, 1, 2]
 
-            for t in threads:
-                t.join()
 
-            # 结束后重置 is_flushing
-            is_flushing = False
+def test_batch_coalesces_effect_runs() -> None:
+    state = reactive({"foo": 1, "bar": 2})
+    seen: list[tuple[int, int]] = []
+    handle = effect(lambda: seen.append((state["foo"], state["bar"])))
 
-        def scheduler_lambda(fn):
-            global job_queue
-            job_queue.add(fn)
-            threading.Thread(target=flush_job).start()
+    result = batch(
+        lambda: (
+            state.__setitem__("foo", 10),
+            state.__setitem__("bar", 20),
+        )
+    )
+    assert result == (None, None)
+    assert seen == [(1, 2), (10, 20)]
 
-        effect(effect_lambda, {"scheduler": scheduler_lambda})
+    with pytest.raises(RuntimeError):
+        batch(lambda: (_ for _ in ()).throw(RuntimeError("boom")))
+    assert seen == [(1, 2), (10, 20)]
 
-        obj["foo"] += 1
-        obj["foo"] += 1
+    state["foo"] = 11
+    assert seen == [(1, 2), (10, 20), (11, 20)]
 
-        self.assertEqual(test_4_value, 2)
-
-    def test_4(self):
-        data = {"foo": True, "bar": True}
-        obj = Proxy(data)
-
-        @effect
-        def effect_fn1():
-            print("fn1 执行")
-
-            @effect
-            def effect_fn2():
-                print("fn2 执行")
-
-                obj["bar"]
-            
-            obj["foo"]
-
-        print("---")
-
-        obj["bar"] = False
-        
-        print("---")
-
-        obj["foo"] = False
-
+    handle.stop()
