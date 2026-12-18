@@ -1,1 +1,3 @@
-python -m unittest discover -s tests -v
+#!/usr/bin/env sh
+set -eu
+uv run pytest -v

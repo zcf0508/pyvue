@@ -1,14 +1,18 @@
-# Python:
+# Python
 *.py[cod]
 *.so
 *.egg
 *.egg-info
 dist
 build
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
+# Environments
+.venv/
+venv/
 .history
 .idea
 .vscode
-venv
-
-Pipfile.lock
