@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QLayout,
     QLineEdit,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -327,3 +328,50 @@ def test_root_fragment_renders_into_existing_layout(qapp: Any) -> None:
 
     renderer.unmount(window)
     assert layout.count() == 0
+
+
+def test_layout_spacing_and_contents_margins(qapp: Any) -> None:
+    window = QWidget()
+    renderer = PySide6Renderer()
+
+    handle = renderer.mount(
+        lambda: VVBoxLayout(
+            VLabel(text="a"),
+            spacing=12,
+            contents_margins=(4, 5, 6, 7),
+        ),
+        window,
+    )
+    layout = window.layout()
+    assert isinstance(layout, QVBoxLayout)
+    assert layout.spacing() == 12
+    margins = layout.contentsMargins()
+    assert (
+        margins.left(),
+        margins.top(),
+        margins.right(),
+        margins.bottom(),
+    ) == (4, 5, 6, 7)
+
+    handle.stop()
+    renderer.unmount(window)
+
+
+def test_expanding_spacer(qapp: Any) -> None:
+    window = QWidget()
+    renderer = PySide6Renderer()
+
+    handle = renderer.mount(
+        lambda: VHBoxLayout(VElement("QWidget", expand=True)),
+        window,
+    )
+    layout = window.layout()
+    assert isinstance(layout, QHBoxLayout)
+    spacer = layout.itemAt(0).widget()
+    assert spacer is not None
+    policy = spacer.sizePolicy()
+    assert policy.horizontalPolicy() == QSizePolicy.Policy.Expanding
+    assert policy.verticalPolicy() == QSizePolicy.Policy.Expanding
+
+    handle.stop()
+    renderer.unmount(window)

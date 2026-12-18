@@ -11,11 +11,12 @@ from PySide6.QtWidgets import (
     QBoxLayout,
     QLabel,
     QLayout,
+    QSizePolicy,
     QWidget,
 )
 
 from .renderer import Renderer, RendererOption
-from .vnode import VChild, VElement, VNode
+from .vnode import VChild, VElement, VNode, normalize_children
 
 QtElement = QWidget | QLayout
 QtParent = QWidget | QLayout
@@ -85,6 +86,26 @@ class PySide6RendererOption(RendererOption[QtElement, QWidget]):
                 warnings.warn(
                     f"{type(el).__name__} has no setText method", stacklevel=2
                 )
+            return
+
+        if key == "expand":
+            if new_value and isinstance(el, QWidget):
+                el.setSizePolicy(
+                    QSizePolicy.Policy.Expanding,
+                    QSizePolicy.Policy.Expanding,
+                )
+            return
+
+        if key == "contents_margins":
+            if new_value is None:
+                return
+            values = tuple(int(value) for value in new_value)
+            if len(values) != 4:
+                warnings.warn(
+                    "contents_margins must be a 4-tuple of ints", stacklevel=2
+                )
+                return
+            el.setContentsMargins(*values)
             return
 
         if new_value is None:
@@ -291,12 +312,42 @@ def VButton(
     return VNode(type="QPushButton", props=props, key=key)
 
 
-def VHBoxLayout(*children: VChild, key: Any = None) -> VNode:
-    return VElement("QHBoxLayout", *children, key=key)
+def VHBoxLayout(
+    *children: VChild,
+    spacing: int | None = None,
+    contents_margins: tuple[int, int, int, int] | None = None,
+    key: Any = None,
+) -> VNode:
+    props: dict[str, Any] = {}
+    if spacing is not None:
+        props["spacing"] = spacing
+    if contents_margins is not None:
+        props["contents_margins"] = contents_margins
+    return VNode(
+        type="QHBoxLayout",
+        props=props,
+        children=normalize_children(children),
+        key=key,
+    )
 
 
-def VVBoxLayout(*children: VChild, key: Any = None) -> VNode:
-    return VElement("QVBoxLayout", *children, key=key)
+def VVBoxLayout(
+    *children: VChild,
+    spacing: int | None = None,
+    contents_margins: tuple[int, int, int, int] | None = None,
+    key: Any = None,
+) -> VNode:
+    props: dict[str, Any] = {}
+    if spacing is not None:
+        props["spacing"] = spacing
+    if contents_margins is not None:
+        props["contents_margins"] = contents_margins
+    return VNode(
+        type="QVBoxLayout",
+        props=props,
+        children=normalize_children(children),
+        key=key,
+    )
 
 
 def VLineEdit(
