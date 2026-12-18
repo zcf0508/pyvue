@@ -99,9 +99,19 @@ window.show()
 
 # 一些成果
 
-![根据 vnode 生成 pyqt 界面](https://dubai-1254282834.cos.ap-nanjing.myqcloud.com/Snipaste_2022-05-26_18-21-52.png?imageMogr2/format/webp)
-![click 事件演示](https://dubai-1254282834.cos.ap-nanjing.myqcloud.com/click.gif)
-![声明式组件](https://dubai-1254282834.cos.ap-nanjing.myqcloud.com/Snipaste_2022-05-31_16-45-25.png?imageMogr2/format/webp)
+示例应用：[examples/todo_app.py](examples/todo_app.py)，用响应式状态驱动 PySide6 界面，包含计数器、进度统计、任务增删和 keyed 列表重排：
+
+![PyVue Tasks 示例应用](docs/demo.png)
+
+![交互演示](docs/demo.gif)
+
+```bash
+# 运行示例应用
+uv run python examples/todo_app.py
+
+# 生成 README 中的截图
+QT_QPA_PLATFORM=offscreen QT_SCALE_FACTOR=2 uv run python examples/todo_app.py --screenshot docs/demo.png
+```
 
 # License
 
